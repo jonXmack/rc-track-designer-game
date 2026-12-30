@@ -32,6 +32,8 @@ const STARTS := {
 	"wombwell": [10, false, 0.0],
 	"takahashi": [9, false, 0.0],
 	"homestead": [10, false, 0.0],
+	"trc_new": [10, false, 0.0],
+	"trc_old": [10, false, 0.0],
 	"coastal": [10, false, 0.0],
 	"stonehaven": [10, false, 4.45],
 	"stannes": [10, false, 0.0],

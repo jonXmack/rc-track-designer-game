@@ -32,6 +32,20 @@ static func indoor_tracks() -> Array:
 		out.append_array(load_file(path))
 	return out
 
+## Where the ones outside the UK are, by folder. The track lists have them under
+## International, with their country after their name. Add yours here if it isn't in the UK.
+const COUNTRIES := {
+	"homestead": "USA",
+	"takahashi": "Japan",
+	"trc_new": "Hong Kong",
+	"trc_old": "Hong Kong",
+}
+
+
+## The country of a track that comes with the sim, "" if that's the UK (or for any other track).
+static func country(t) -> String:
+	return str(COUNTRIES.get(str(t.get("outdoor", "")).get_base_dir().get_file(), ""))
+
 
 ## The built-in outdoor tracks, as track entries (missing ones left out),
 ## each followed by its club's other layouts.

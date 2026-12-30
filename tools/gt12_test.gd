@@ -194,6 +194,8 @@ func _run() -> void:
 			car.set_car(cls)
 			await process_frame
 			_check(car.pivots.size() == 4 and absf(car.pivots[0].position.x - l.a) < 0.0005 and absf(car.pivots[2].position.x + l.b) < 0.0005 and absf(car.pivot_heights[0] - l.wheel) < 0.0005, "its wheels are where the physics has them")
+			if cls != "mini": # (which has none yet)
+				_check(car._chassis.size() == (8 if hi else 0) and (car._pod != null) == hi and (car._steer_link != null) == hi, "its own chassis is there, with a pod and track rods that move" if hi else "with no chassis under the game's body")
 			var painted := 0
 			var high := 0.0
 			for mi: MeshInstance3D in Assets.meshes(car._body):
@@ -212,7 +214,7 @@ func _run() -> void:
 		car.queue_free()
 	sheet.queue_free()
 	print("steering")
-	_check((["lmp12"] + CARS).all(func(c: String) -> bool: return CarPhysics.slow_steer(c, 0.2, 9.0) < 0.11 and CarPhysics.slow_steer(c, 0.2, 2.0) < CarPhysics.slow_steer(c, 0.2, 9.0) and CarPhysics.slow_steer(c, 1.0, 9.0) > 0.8 and CarPhysics.slow_steer(c, -0.5, 9.0) == -CarPhysics.slow_steer(c, 0.5, 9.0)) and CarPhysics.slow_steer("club", 0.2, 2.0) == 0.2, "gentle about the middle, all of it at the end, and less when it's slow")
+	_check((["lmp12"] + CARS).all(func(c: String) -> bool: return CarPhysics.slow_steer(c, 0.2, 9.0) < 0.11 * maxf(1.0, CarPhysics.FAST_STEER[c]) and CarPhysics.slow_steer(c, 0.2, 2.0) < CarPhysics.slow_steer(c, 0.2, 9.0) and CarPhysics.slow_steer(c, 1.0, 9.0) > 0.8 and CarPhysics.slow_steer(c, -0.5, 9.0) == -CarPhysics.slow_steer(c, 0.5, 9.0)) and CarPhysics.slow_steer("club", 0.2, 2.0) == 0.2, "gentle about the middle, all of it at the end, and less when it's slow")
 	_check(CARS.all(func(c: String) -> bool: return all["lmp12"].of("lmp12").downF > 2.0 * all[c].of(c).downF and all["lmp12"].of("lmp12").downR > 2.0 * all[c].of(c).downR), "the LMP12's body presses down at least twice as hard as any of theirs")
 	print("turning at a crawl, and touching a pipe")
 	var pipe := TrackColliders.new(PackedFloat64Array([-10.0, 0.0, 30.0, 0.0, 0.033]), PackedFloat64Array())

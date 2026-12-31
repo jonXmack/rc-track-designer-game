@@ -37,13 +37,14 @@ const SPEED_PER_KV := 7.7 * WHEEL_PER_KV
 ##
 ## The motors are Hobbywing's, for every class they make one for (Jon's, 31 Dec 2026). kV and watts at their best:
 ## where the rules let any motor of the class's turns be run, it has the V10 G4R: LMP12 and GT12 13.5T 4100 and 297,
-## Pro 17.5T 3150 and 213, Club and the MTC 21.5T 2600 and 166. Modified has the
+## Pro and GT12 Evo 17.5T 3150 and 213, Club and the MTC 21.5T 2600 and 166. Modified has the
 ## V10 G3s (CarSetup.MODIFIED_MOTORS). The rest have the fixed-timing Justock G2.1: 17.5T 2450 and
 ## 157, 21.5T 2050 and 115, 25.5T 1600 and 86. They're rated at 7.4 V, and make more or less by the square of the volts.
 ## A motor's best is at half its top speed, so drive is 4 x watts x the share that gets to the wheels / (the car's
 ## kg x maxSpeed), with a volt cancelled out.
 ## volts: what the battery gives in a race, on average. Jon's LMGT3 takes about 700 mAh from two cells in 4 minutes at
-## BMCC, which is 10.5 A, or 0.42 of the amps its motor's best is at. The other 1:12s, the F1 car and the MTC take that share of theirs. Touring
+## BMCC, which is 10.5 A, or 0.42 of the amps its motor's best is at. The Minis, the F1 car and the MTC take that share of theirs.
+## In 8 minutes an LMP12 or GT12 takes 2500 to 3500 mAh, and an Evo 1800 to 2500 (Jon's, 31 Dec 2026). Touring
 ## cars take 1800 to 2500 mAh in 5 minutes, more with more grip: Pro has the middle of that (0.52 of its motor's amps), Beginner,
 ## Club and the Frontie the same share of theirs, and Modified the most of it, as grip holds it back before its motor does.
 ## The volts are the cells' at half of what a heat takes, less what's lost in the pack and leads (11 milliohms, or 7 for one cell).
@@ -79,11 +80,11 @@ const SPEED_CLASSES := {
 	# The LMP12, the first of the 1:12 pan cars: with a 13.5 turn motor on one LiPo cell,
 	# going 66.9 mm for each turn of it (41.5 mm tyres, 39/76 gears). trial: its handling isn't
 	# settled and the website doesn't have it, so its laps aren't put on the leaderboards.
-	"lmp12": {"label": "LMP12 (13.5T 1S)", "kv": 4100.0, "volts": 4.05, "maxSpeed": 4100.0 * 4.05 / 60.0 * PI * 0.0415 * 39.0 / 76.0, "drive": 4.0 * 297.0 * GEARS * 4.05 / (RATED * 0.87 * 4100.0 / 60.0 * PI * 0.0415 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmp12", "trial": true},
+	"lmp12": {"label": "LMP12 (13.5T 1S)", "kv": 4100.0, "volts": 3.9, "maxSpeed": 4100.0 * 3.9 / 60.0 * PI * 0.0415 * 39.0 / 76.0, "drive": 4.0 * 297.0 * GEARS * 3.9 / (RATED * 0.87 * 4100.0 / 60.0 * PI * 0.0415 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmp12", "trial": true},
 	# The GT12: the LMP12's motor and cell in a heavier car, on any tyres, 65.2 mm a turn.
-	"gt12": {"label": "GT12 (13.5T 1S)", "kv": 4100.0, "volts": 4.05, "maxSpeed": 4100.0 * 4.05 / 60.0 * PI * 0.0415 * 38.0 / 76.0, "drive": 4.0 * 297.0 * GEARS * 4.05 / (RATED * 0.96 * 4100.0 / 60.0 * PI * 0.0415 * 38.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12", "trial": true},
+	"gt12": {"label": "GT12 (13.5T 1S)", "kv": 4100.0, "volts": 3.9, "maxSpeed": 4100.0 * 3.9 / 60.0 * PI * 0.0415 * 38.0 / 76.0, "drive": 4.0 * 297.0 * GEARS * 3.9 / (RATED * 0.96 * 4100.0 / 60.0 * PI * 0.0415 * 38.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12", "trial": true},
 	# The GT12 Evo: 17.5 turns on one cell, on control tyres, 83.3 mm a turn.
-	"gt12evo": {"label": "GT12 Evo (17.5T 1S)", "kv": 2450.0, "volts": 4.1, "maxSpeed": 2450.0 * 4.1 / 60.0 * PI * 0.0415 * 46.0 / 72.0, "drive": 4.0 * 157.0 * GEARS * 4.1 / (RATED * 0.86 * 2450.0 / 60.0 * PI * 0.0415 * 46.0 / 72.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12evo", "trial": true},
+	"gt12evo": {"label": "GT12 Evo (17.5T 1S)", "kv": 3150.0, "volts": 3.95, "maxSpeed": 3150.0 * 3.95 / 60.0 * PI * 0.0415 * 46.0 / 72.0, "drive": 4.0 * 213.0 * GEARS * 3.95 / (RATED * 0.86 * 3150.0 / 60.0 * PI * 0.0415 * 46.0 / 72.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12evo", "trial": true},
 	# The LMGT3 (as Hednesford run it): a fixed 25.5 turns on two cells, 39/76 gears (Jon's, 30 Dec 2026), 69.3 mm a turn.
 	"lmgt3": {"label": "LMGT3 (25.5T 2S)", "kv": 1600.0, "volts": 8.15, "maxSpeed": 1600.0 * 8.15 / 60.0 * PI * 0.043 * 39.0 / 76.0, "drive": 4.0 * 86.0 * GEARS * 8.15 / (RATED * 0.9 * 1600.0 / 60.0 * PI * 0.043 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmgt3", "trial": true},
 	# The 1:12 Mini, as Mini Masters' Sport class: 25.5 turns on

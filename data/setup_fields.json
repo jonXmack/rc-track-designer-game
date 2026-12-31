@@ -3521,7 +3521,8 @@
           "unit": "°",
           "axle": false,
           "onlyClass": [
-            "mtc"
+            "mtc",
+            "frontie"
           ],
           "onlyMotor": "21.5T",
           "min": 0,
@@ -3531,6 +3532,16 @@
             "up": "More timing: more revs and top speed, less pull out of slow corners.",
             "down": "Less timing: more pull from low speed, lower top speed.",
             "note": "Most power is at about 55°. With more timing, try a slightly higher final drive ratio."
+          },
+          "own": {
+            "frontie": {
+              "fixed": true,
+              "help": {
+                "up": "",
+                "down": "",
+                "note": "The Frontie's motor has fixed timing, so this can't be changed."
+              }
+            }
           }
         },
         {

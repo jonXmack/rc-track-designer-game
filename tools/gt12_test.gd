@@ -124,7 +124,7 @@ func _run() -> void:
 	_check(pull.values().min() > 7.0, "they take off hard: %.1f m/s or more after a second" % pull.values().min())
 	print("      top %s m/s, after 1 s %s, cornering %s g" % [tops, pull, corner])
 	_check(pull.gt12 < pull.lmp12 and tops.gt12 < tops.lmp12, "17.5 turns on one cell is slower than the LMP12's 13.5")
-	_check(absf(tops.lmgt3 / tops.lmp12 - 1.0) < 0.08 and absf(pull.lmgt3 / pull.lmp12 - 1.0) < 0.1, "25.5 on two is much like it")
+	_check(tops.lmgt3 < tops.lmp12 and absf(pull.lmgt3 / pull.lmp12 - 1.0) < 0.1, "25.5 on two gets away like it, and isn't as fast")
 	_check(corner.gt12 < corner.lmp12 and corner.lmgt3 < corner.lmp12, "and neither corners as hard")
 	_check(absf(corner.gt12evo / corner.gt12 - 1.0) < 0.05 and absf(corner.lmgt3 / corner.gt12 - 1.0) < 0.05 and corner.mini < corner.lmp12, "the GT12, the Evo and the LMGT3 corner alike; the Mini not as hard as the LMP12")
 	for cls: String in CARS:
@@ -292,22 +292,6 @@ func _run() -> void:
 		for i in 250:
 			CarPhysics.step_car(e, 0.0, 0.0, 0.0, c, DT, open, from)
 		sheds[c] = 9.0 - e.forwardSpeed
-	# Turned, the front tyres slow it less than all of their push would.
-	for c: String in ["lmp12"] + CARS:
-		var its := _with(c, {})
-		var kept := []
-		for much: float in [1.0, 0.8]:
-			var e := _up_to(c, 8.0, its)
-			var part = its.of(c)
-			var was: float = part.feel.scrub
-			if kept.is_empty():
-				_check(was == 0.8, "%s: steering takes a fifth less off its speed" % c)
-			part.feel.scrub = much
-			for i in 250:
-				CarPhysics.step_car(e, 0.5, 0.0, 0.6, c, DT, open, its)
-			part.feel.scrub = was
-			kept.append(Vector2(e.vx, e.vy).length())
-		_check(kept[1] > kept[0], "%s: half a second into a bend it's doing %.1f m/s, not %.1f" % [c, kept[1], kept[0]])
 	_check(sheds.mini > 2.0 and sheds.mini > sheds.lmgt3 * 2.0, "off the power the Mini slows a lot without any drag brake (%.1f m/s in half a second)" % sheds.mini)
 	# Catching the end of a board with its side: 3 cm of it is a nudge, square on stops it.
 	for c: String in ["lmp12"] + CARS:

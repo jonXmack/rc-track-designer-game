@@ -48,7 +48,7 @@ const DEFAULT_SETUP := {
 	"gearPinion": 25.0, # the belt cars' gears, which make the final drive ratio (GEARBOXES)
 	"gearSpur": 84.0,
 	"mtcBase": 225.0, # the MTC's wheelbase (MTC_BASES)
-	"motor": "21.5T", # the MTC's (MOTORS); other classes keep these two
+	"motor": "21.5T", # the MTC's (MOTORS), and Modified has its own (MODIFIED_MOTORS); other classes keep these two
 	"motorTiming": 40.0,
 	"punch": 6.0,
 	"brakeStrength": 85.0,
@@ -263,7 +263,9 @@ const TOURING_BASELINE := {
 	"brakeStrength": 60.0,
 	"dragBrake": 0.0,
 }
-const PRO_FDR := 3.6 # the Pro's 17.5T turns slower than Club's motor, so it starts on taller gears
+## What each starts geared at: Pro's and Club's are what Hobbywing's V10 G4R manual says for a small track (3.5 and
+## 3.0 for a big one), and the Frontie's is the lowest the BRCA let it have.
+const START_FDR := {"beginner": 3.5, "club": 3.5, "pro": 4.0, "modified": 7.5, "frontie": 4.5}
 
 
 class PhaseGrip:
@@ -429,8 +431,8 @@ static func default_setup() -> Dictionary:
 ## The setup a class starts with, and goes back to with the sheet's Baseline button.
 static func baseline(cls: String) -> Dictionary:
 	var start = TOURING_BASELINE if cls in TOURING else null
-	if cls == "pro":
-		start = TOURING_BASELINE.merged({"fdr": PRO_FDR}, true)
+	if START_FDR.has(cls):
+		start = (TOURING_BASELINE if cls in TOURING else {}).merged({"fdr": START_FDR[cls]}, true)
 	var out := for_class(start, cls)
 	if cls in BIG:
 		out.name = "Baseline Outdoor" # (it never sees carpet)
@@ -489,10 +491,10 @@ const TWELFTHS := {
 	"lmp12": {"setup": {}, "fixed": [], "grip": LMP12_GRIP, "low": 0.0125, "high": 0.6, "down": [0.012, 0.022], "damp": [0.6, 0.7, 0.5], "tuck": 5.95},
 	"gt12": {"setup": {"lmpKingpinCaster": 6.0, "lmpFrontWidth": 165.0, "lmpRearWidth": 165.0, "lmpAxleDiff": 1000.0, "lmpPinion": 38.0, "lmpFrontTyre": 40.0}, "fixed": [], "grip": DIFF_GRIP, "low": 0.0135, "high": 0.8, "down": [0.0035, 0.006], "damp": [0.6, 0.7, 0.5], "tuck": 2.84},
 	"gt12evo": {"setup": {"lmpKingpinCaster": 6.0, "lmpAxleDiff": 1000.0, "lmpPinion": 46.0, "lmpSpur": 72.0, "lmpFrontTyre": 38.0, "lmpRearTyre": 38.0}, "fixed": ["lmpFrontTyre", "lmpRearTyre"], "grip": DIFF_GRIP, "low": 0.0135, "high": 0.8, "down": [0.0035, 0.006], "damp": [0.6, 0.7, 0.5], "tuck": 3.08},
-	"lmgt3": {"setup": {"lmpPinion": 39.0, "lmpSpur": 76.0, "lmpFrontSize": 43.0, "lmpRearSize": 43.0, "lmpFrontTyre": 38.0, "lmpRearTyre": 38.0}, "fixed": ["lmpFrontTyre", "lmpRearTyre", "lmpTiming"], "grip": SOLID_GRIP, "low": 0.013625, "high": 0.8, "down": [0.0035, 0.006], "damp": [0.6, 0.7, 0.5], "tuck": 4.2},
+	"lmgt3": {"setup": {"lmpTiming": 30.0, "lmpPinion": 39.0, "lmpSpur": 76.0, "lmpFrontSize": 43.0, "lmpRearSize": 43.0, "lmpFrontTyre": 38.0, "lmpRearTyre": 38.0}, "fixed": ["lmpFrontTyre", "lmpRearTyre", "lmpTiming"], "grip": SOLID_GRIP, "low": 0.013625, "high": 0.8, "down": [0.0035, 0.006], "damp": [0.6, 0.7, 0.5], "tuck": 4.2},
 	# The Mini: 175 mm between its axles and 161 wide, with a solid axle, no dampers (its rules ban them: its side
 	# bands and springs are all there is) and a fixed-timing motor.
-	"mini": {"setup": {"lmpFrontCamber": -1.0, "lmpKingpinCaster": 5.0, "lmpFrontRide": 4.0, "lmpRearRide": 4.25, "lmpFrontWidth": 160.0, "lmpRearWidth": 161.0, "lmpKingpinSpring": 2.13, "lmpCentreSpring": 2.61, "lmpBalance": 46.0,
+	"mini": {"setup": {"lmpTiming": 30.0, "lmpFrontCamber": -1.0, "lmpKingpinCaster": 5.0, "lmpFrontRide": 4.0, "lmpRearRide": 4.25, "lmpFrontWidth": 160.0, "lmpRearWidth": 161.0, "lmpKingpinSpring": 2.13, "lmpCentreSpring": 2.61, "lmpBalance": 46.0,
 		"lmpFrontTyre": 45.0, "lmpRearTyre": 35.0, "lmpFrontSize": 44.0, "lmpRearSize": 44.0, "lmpFrontGlue": "half", "lmpRearBrake": 40.0, "lmpRearDrag": 0.0, "lmpPinion": 22.0, "lmpSpur": 40.0},
 		"fixed": ["lmpAxleDiff", "lmpTiming", "lmpCentreOil", "lmpSideOil", "lmpSidePreload", "lmpPodAngle"],
 		"grip": MINI_GRIP, "low": 0.014, "high": 0.88, "down": [0.003, 0.006], "damp": [0.6, 0.6, 0.35], "tuck": 4.0, "glue": 0.7, "coast": 25.0,
@@ -561,8 +563,30 @@ const MOTORS := {
 }
 
 
+## What Modified can have: Hobbywing's V10 G3s, as revs and pull against the 5T that the class's numbers
+## are for (from their kV and watts). There's a 3.5T too, but it's only for one cell.
+const MODIFIED_MOTORS := {
+	"4.5T": {"revs": 7340.0 / 6500.0, "pull": 457.0 / 443.0 * 6500.0 / 7340.0, "fixed": true},
+	"5T": {"revs": 1.0, "pull": 1.0, "fixed": true},
+	"5.5T": {"revs": 5900.0 / 6500.0, "pull": 426.0 / 443.0 * 6500.0 / 5900.0, "fixed": true},
+	"6T": {"revs": 5500.0 / 6500.0, "pull": 415.0 / 443.0 * 6500.0 / 5500.0, "fixed": true},
+	"6.5T": {"revs": 5120.0 / 6500.0, "pull": 402.0 / 443.0 * 6500.0 / 5120.0, "fixed": true},
+	"7T": {"revs": 4800.0 / 6500.0, "pull": 364.0 / 443.0 * 6500.0 / 4800.0, "fixed": true},
+	"7.5T": {"revs": 4420.0 / 6500.0, "pull": 346.0 / 443.0 * 6500.0 / 4420.0, "fixed": true},
+	"8.5T": {"revs": 3970.0 / 6500.0, "pull": 298.0 / 443.0 * 6500.0 / 3970.0, "fixed": true},
+	"10.5T": {"revs": 4500.0 / 6500.0, "pull": 260.0 / 443.0 * 6500.0 / 4500.0, "fixed": true},
+}
+
+
+## The motors a class can choose from ({}: it has just the one).
+static func motors_for(cls: String) -> Dictionary:
+	return {"mtc": MOTORS, "modified": MODIFIED_MOTORS}.get(cls, {})
+
+
 ## [revs, pull]. Timing gives revs for pull, and past about 55° costs more than it gives.
 static func motor_of(setup: Dictionary) -> Array:
+	if MODIFIED_MOTORS.has(setup.motor):
+		return _motor(MODIFIED_MOTORS[setup.motor], 0.0)
 	return _motor(MOTORS.get(setup.motor, MOTORS["21.5T"]), float(setup.motorTiming))
 
 
@@ -681,8 +705,8 @@ static func for_class(value, cls: String) -> Dictionary:
 		s.rearDiffOil = DEFAULT_SETUP.rearDiffOil
 	s.mtcBase = mtc_base(s.mtcBase) if cls == "mtc" else DEFAULT_SETUP.mtcBase
 	_fit_gears(s, cls)
-	if cls != "mtc" or not MOTORS.has(s.motor):
-		s.motor = DEFAULT_SETUP.motor
+	if not motors_for(cls).has(s.motor):
+		s.motor = "5T" if cls == "modified" else DEFAULT_SETUP.motor
 	var own_timing: bool = cls == "mtc" and not MOTORS[s.motor].fixed and (s.motorTiming is float or s.motorTiming is int)
 	s.motorTiming = clampf(float(s.motorTiming), 0.0, 60.0) if own_timing else DEFAULT_SETUP.motorTiming
 	# (setups from before it could be set have the car's usual angle)
@@ -1110,7 +1134,7 @@ static func _derive(setup: Dictionary, car: String) -> Derived:
 	out.cornerR = 100.0 * float(size.bite)
 	out.frontLock = front_lock
 	out.rearLock = rear_lock
-	var motor := motor_of(s) if car == "mtc" else [1.0, 1.0]
+	var motor := motor_of(s) if car == "mtc" or (car == "tc" and MODIFIED_MOTORS.has(s.motor)) else [1.0, 1.0]
 	out.maxSpeedFactor = speed_factor * motor[0]
 	out.driveFactor = motor[1] / speed_factor
 	out.punchRate = (2.0 + float(s.punch) * 1.6) * float(size.get("punch", 1.0))
@@ -1340,7 +1364,8 @@ static func _derive_pan_car(setup: Dictionary, s: Dictionary, d: Dictionary, car
 	out.cornerR = float(feel.rear_bite) * float(size.bite)
 	out.yawDamping = 0.012 * minf(3.0, maxf(0.2, 1.0 + yaw)) * float(size.yaw)
 	var speed_factor := float(d.ratio) / float(s.ratio)
-	var motor := _motor(MOTORS["21.5T"], float(s.timing))
+	# (against the timing it starts with, which its motor's kV is for: some are fixed at 30°)
+	var motor := _motor(MOTORS["21.5T"], float(DEFAULT_SETUP.motorTiming) + float(s.timing) - float(d.timing))
 	out.maxSpeedFactor = speed_factor * float(motor[0])
 	out.driveFactor = float(motor[1]) / speed_factor
 	out.punchRate = (2.0 + float(setup.punch) * 1.6) * float(size.get("punch", 1.0))

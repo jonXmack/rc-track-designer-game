@@ -81,7 +81,7 @@ func _run() -> void:
 	sheet.saved = [old, old_spool]
 	sheet.set_setups(all)
 	sheet.show_class("club")
-	_check(sheet._rows.frontAxle.visible and sheet._rows.rearDiffOil.visible and sheet._class.text == "Club (3200kV)", "a touring car's sheet has both diffs, and says its class")
+	_check(sheet._rows.frontAxle.visible and sheet._rows.rearDiffOil.visible and sheet._class.text == "Club (21.5T)", "a touring car's sheet has both diffs, and says its class")
 	sheet.show_class("frontie")
 	_check(not sheet._rows.frontAxle.visible and not sheet._rows.rearDiffOil.visible and sheet._rows.frontDiffOil.visible, "the frontie's has only the front diff's oil")
 	_check(sheet.changed_count(sheet.cls) == 0, "at its baseline, whatever the others have")

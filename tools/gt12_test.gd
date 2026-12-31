@@ -173,7 +173,7 @@ func _run() -> void:
 			var own: Dictionary = sheet._own(x)
 			return own.options.any(func(o) -> bool: return sheet._same(o.value, base.lmp12[x.key])) if own.has("options") else (base.lmp12[x.key] >= own.min and base.lmp12[x.key] <= own.max)), "which start within their ranges")
 		var tried: Dictionary = CarSetup.for_class({"car": cls, "lmp12": {"lmpRearTyre": 28.0, "lmpFrontTyre": 28.0, "lmpTiming": 60.0, "lmpPinion": 20.0}}, cls)
-		_check((tried.lmp12.lmpRearTyre == 38.0 and tried.lmp12.lmpFrontTyre == 38.0) == (cls in ["gt12evo", "lmgt3"]) and tried.lmp12.lmpPinion == 20.0 and (tried.lmp12.lmpTiming == 40.0) == (cls in ["lmgt3", "mini"]), "nor can a saved setup bring them back")
+		_check((tried.lmp12.lmpRearTyre == 38.0 and tried.lmp12.lmpFrontTyre == 38.0) == (cls in ["gt12evo", "lmgt3"]) and tried.lmp12.lmpPinion == 20.0 and (tried.lmp12.lmpTiming == 30.0) == (cls in ["lmgt3", "mini"]), "nor can a saved setup bring them back")
 		_check(CarSetup.for_class(JSON.parse_string(JSON.stringify(tried)), cls).lmp12.lmpPinion == 20.0 and CarSetup.suits(tried, cls) and not CarSetup.suits(tried, "lmp12"), "it's saved for that class alone")
 		_check(CarSetup.for_class(null, cls).lmp12 == base.lmp12 and CarSetup.baseline("lmp12").lmp12 == CarSetup.DEFAULT_SETUP.lmp12, "the baselines keep apart")
 		sheet._show_help = true

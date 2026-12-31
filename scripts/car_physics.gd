@@ -32,25 +32,26 @@ const BIG_TRACKS := ["brookland", "cotswold", "craigavon", "crystal_palace", "ho
 const SPEED_PER_KV := 7.7 / 5.5 / 60.0 * TAU * 0.032
 ## drive: pull at a standstill per kg (m/s²) before grip limits it.
 ## steer: share of the steering lock the class gets; front: front tyre grip
-## (beginner cars run a gentler dual rate and a safer, understeery setup,
-## plus a 90% ESC throttle limit on top speed).
+## (beginner cars run a gentler dual rate and a safer, understeery setup).
 ##
 ## The motors are Hobbywing's, for every class they make one for (Jon's, 31 Dec 2026). kV and watts at their best:
-## 7.5T 4850 and 360 (V10), 13.5T 3200 and 215, 17.5T 2450 and 157, 21.5T 2050 and 115, 25.5T 1600 and 86 (Justock
-## G2.1). They're rated on two cells: on one, a motor makes a quarter of it. A motor's best is at half its top
-## speed, so drive is 4 x watts x the share that gets to the wheels / (the car's kg x maxSpeed).
-## unposted: a class whose laps aren't put on the leaderboards while its new motor's tried out.
+## Pro and Club have the V10 G4R, as clubs let them choose: 17.5T 3150 and 213, 21.5T 2600 and 166. Modified has the
+## V10 G3s (CarSetup.MODIFIED_MOTORS). The rest have the fixed-timing Justock G2.1: 13.5T 3200 and 215, 17.5T 2450 and
+## 157, 21.5T 2050 and 115, 25.5T 1600 and 86. They're rated on two cells: on one, a motor makes a quarter of it.
+## A motor's best is at half its top speed, so drive is 4 x watts x the share that gets to the wheels / (the car's
+## kg x maxSpeed). unposted: a class whose laps aren't put on the leaderboards while its new motor's tried out.
 const BELTS := 0.88 # the share of its power a car with belts and diffs gets to the wheels
 const GEARS := 0.95 # and one with only a pinion and a spur gear
 const SPEED_CLASSES := {
-	"beginner": {"label": "Beginner (2450kV)", "kv": 2450.0, "maxSpeed": 2450.0 * SPEED_PER_KV * 0.9, "drive": 10.0, "steer": 0.88, "front": 0.92, "unposted": true},
-	"club": {"label": "Club (3200kV)", "kv": 3200.0, "maxSpeed": 3200.0 * SPEED_PER_KV, "drive": 4.0 * 215.0 * BELTS / (1.3 * 3200.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
-	# A touring car on a 17.5 turn motor, with its own handling (CarFeel.PRO), to compare with Club. It starts on taller gears (CarSetup.PRO_FDR).
-	"pro": {"label": "Pro 17.5T", "kv": 2450.0, "maxSpeed": 2450.0 * SPEED_PER_KV, "drive": 4.0 * 157.0 * BELTS / (1.3 * 2450.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
-	"modified": {"label": "Modified (4850kV)", "kv": 4850.0, "maxSpeed": 4850.0 * SPEED_PER_KV, "drive": 4.0 * 360.0 * BELTS / (1.3 * 4850.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
-	# The front-wheel drive "frontie": a 17.5 turn motor on taller gearing (4.1:1). (It had 10% more
-	# top speed than that, and the F1 car 20%, to make up for weaker motors.)
-	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "maxSpeed": 2450.0 * SPEED_PER_KV * 1.35, "drive": 4.0 * 157.0 * BELTS / (1.3 * 2450.0 * SPEED_PER_KV * 1.35), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "unposted": true},
+	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "maxSpeed": 1600.0 * SPEED_PER_KV, "drive": 4.0 * 86.0 * BELTS / (1.3 * 1600.0 * SPEED_PER_KV), "steer": 0.88, "front": 0.92, "unposted": true},
+	"club": {"label": "Club (21.5T)", "kv": 2600.0, "maxSpeed": 2600.0 * SPEED_PER_KV, "drive": 4.0 * 166.0 * BELTS / (1.3 * 2600.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	# A touring car on a 17.5 turn motor, with its own handling (CarFeel.PRO), to compare with Club: what most clubs run as "17.5 blinky".
+	"pro": {"label": "Pro 17.5T", "kv": 3150.0, "maxSpeed": 3150.0 * SPEED_PER_KV, "drive": 4.0 * 213.0 * BELTS / (1.3 * 3150.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
+	# Any motor (CarSetup.MODIFIED_MOTORS): these are the 5T's numbers, which it starts with.
+	"modified": {"label": "Modified (Open)", "kv": 6500.0, "maxSpeed": 6500.0 * SPEED_PER_KV, "drive": 4.0 * 443.0 * BELTS / (1.3 * 6500.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	# The front-wheel drive "frontie": a 17.5 turn motor, which its speed controller holds to 17,500 rpm,
+	# as the BRCA's 2026 rules have it (15,000 before that, with any gears).
+	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "maxSpeed": 2450.0 * SPEED_PER_KV, "drive": 4.0 * 157.0 * BELTS / (1.3 * 2450.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "unposted": true},
 	# The MTC: a small front-wheel drive car, with a 21.5 turn motor (3.1:1).
 	"mtc": {"label": "MTC (21.5T/17.5T)", "kv": 2050.0, "maxSpeed": 2050.0 * SPEED_PER_KV * 1.5, "drive": 4.0 * 115.0 * BELTS / (1.2 * 2050.0 * SPEED_PER_KV * 1.5), "steer": 1.0, "front": 1.0, "fwd": true, "car": "mtc", "unposted": true},
 	# The F1 car: light, rear-wheel drive, with a 21.5 turn motor (2.9:1).
@@ -100,6 +101,12 @@ const IDLE_REVS := 3300.0
 ## What it pulls at some revs, against its best: a tuned pipe makes a two-stroke come
 ## alive around 10,000 and fall away quickly past 17,500.
 const TORQUE := [[0.0, 0.3], [6000.0, 0.5], [9000.0, 0.72], [11000.0, 0.9], [13500.0, 1.0], [15500.0, 0.97], [17500.0, 0.82], [19500.0, 0.45], [21000.0, 0.0]]
+
+
+## What a speed controller that holds the motor to so many revs lets through (0 to 1), at this share
+## of the motor's own top speed: it all goes in the last hundredth.
+static func under_limit(cls: Dictionary, share: float) -> float:
+	return clampf((float(cls.most_revs) / (float(cls.kv) * 7.7) - share) / 0.01, 0.0, 1.0)
 
 
 static func torque_at(revs: float) -> float:
@@ -954,6 +961,8 @@ static func step_car(car: State, throttle_in_raw: float, brake_raw: float, steer
 			# Below the revs it takes up at, the clutch slips, and the engine stays there.
 			var turning := maxf(0.0, u) / max_speed * TOP_REVS
 			headroom = torque_at(turning) if turning > s.engage else torque_at(s.engage) * s.grab
+		elif cls.has("most_revs"):
+			headroom *= under_limit(cls, maxf(0.0, u) / max_speed)
 		var pull: float = throttle * float(cls.drive) * s.driveFactor * m * headroom
 		var demand := pull * (1.0 if fwd else feel.drive_front)
 		var demand_r := 0.0 if fwd else pull * (1.0 - feel.drive_front)

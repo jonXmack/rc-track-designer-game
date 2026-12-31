@@ -3930,8 +3930,8 @@ func _own_wheelbase() -> float:
 
 
 func _class_label() -> String:
-	# (the MTC's says which motor it has)
-	return ("TEST · " if _testing() else "") + str(CarPhysics.SPEED_CLASSES[speed_class].label).replace("21.5T/17.5T", str(setup.motor))
+	# (the MTC's and Modified's say which motor it has)
+	return ("TEST · " if _testing() else "") + str(CarPhysics.SPEED_CLASSES[speed_class].label).replace("21.5T/17.5T", str(setup.motor)).replace("Open", str(setup.motor))
 
 
 ## What every class drives with: its setup, held to the race meeting's rules.

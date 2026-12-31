@@ -16,6 +16,7 @@ const LaneLine = preload("res://scripts/lane_line.gd")
 const LapGates = preload("res://scripts/lap_gates.gd")
 const Sectors = preload("res://scripts/sectors.gd")
 const Fuel = preload("res://scripts/fuel.gd")
+const Battery = preload("res://scripts/battery.gd")
 const Pits = preload("res://scripts/pits.gd")
 const PitStop = preload("res://scripts/pit_stop.gd")
 const HallBuilder = preload("res://scripts/hall_builder.gd")
@@ -300,7 +301,7 @@ const DEFAULT_KEYS := {"throttle": [KEY_W, KEY_UP], "brake": [KEY_S, KEY_DOWN], 
 const FIXED_KEYS := [KEY_ESCAPE, KEY_F11]
 ## Triple monitor settings' ranges (Options → Graphics).
 const TRIPLE_LIMITS := {"triple_bezel": [0.0, 400.0], "triple_angle": [0.0, 90.0], "triple_fov": [0.0, 120.0]}
-var settings := {"colour": "agx", "vr_scale": 1.0, "msaa": 2, "quality": "high", "upscaling": "off", "foveation": "off", "vr_runtime": "", "vr_drive": false, "volume": 1.0, "voice": "", "say_laps": false, "say_best": false, "fullscreen": false, "show_fps": false, "people": true, "sectors": true, "sectors_at": "left", "hud_size": "normal", "help": true, "zoom": {},
+var settings := {"colour": "agx", "vr_scale": 1.0, "msaa": 2, "quality": "high", "upscaling": "off", "foveation": "off", "vr_runtime": "", "vr_drive": false, "volume": 1.0, "voice": "", "say_laps": false, "say_best": false, "fullscreen": false, "show_fps": false, "people": true, "sectors": true, "battery": true, "sectors_at": "left", "hud_size": "normal", "help": true, "zoom": {},
 	"line_on": false, "line_style": "multi", "keys": DEFAULT_KEYS.duplicate(true),
 	# Triple monitors: bezel gap in pixels (both bezels), side screens' angle and
 	# vertical field of view in degrees (0 = each camera's own).
@@ -382,6 +383,7 @@ var gates := LapGates.new() # the mini-sectors a lap has to go through, once the
 var pits = null # this track's pit lane and refuelling box (Pits; null: none)
 var pit_box: Node3D # its paint and fuel can, there only when refuelling is on
 var fuel = null # your car's tank (Fuel; null: not refuelling)
+var battery = null # your electric car's (Battery; null: a new one next time it's driven, or it burns petrol)
 var test_input: Array = [] # (tools/fuel_test.gd drives with it: throttle, brake, steer)
 var fuel_stop := 0.0 # s it's stood in the box
 var fuel_filling := false
@@ -629,6 +631,8 @@ func _load_settings() -> void:
 			settings.show_fps = data.show_fps
 		if data.get("sectors") is bool:
 			settings.sectors = data.sectors
+		if data.get("battery") is bool:
+			settings.battery = data.battery
 		if data.get("sectors_at") in ["left", "right"]:
 			settings.sectors_at = data.sectors_at
 		if data.get("hud_size") in ["normal", "small"]:
@@ -1492,7 +1496,7 @@ func _menu_state() -> Dictionary:
 		"fullscreen": settings.fullscreen,
 		"show_fps": settings.show_fps,
 		"people": settings.people,
-		"sectors": settings.sectors,
+		"sectors": settings.sectors, "battery": settings.battery,
 		"sectors_at": settings.sectors_at, "hud_size": settings.hud_size, "help": help_shown,
 		"triple": settings.triple, "triple_bezel": float(settings.triple_bezel),
 		"triple_angle": float(settings.triple_angle), "triple_fov": float(settings.triple_fov),
@@ -1702,6 +1706,10 @@ func _on_menu_action(what: String, arg) -> void:
 			settings.show_fps = bool(arg) if arg != null else not settings.show_fps
 		"sectors":
 			settings.sectors = bool(arg) if arg != null else not settings.sectors
+			_save_settings()
+			menu.refresh(_menu_state())
+		"battery":
+			settings.battery = bool(arg) if arg != null else not settings.battery
 			_save_settings()
 			menu.refresh(_menu_state())
 		"sectors_at", "hud_size":
@@ -2526,6 +2534,7 @@ func _reset_pressed() -> void:
 			_marshal()
 		return
 	_reset_car()
+	battery = null # (practice: a fresh one)
 	if fuel != null: # (practice: filled up too)
 		if online != null:
 			_room_tank(true)
@@ -2670,6 +2679,7 @@ func _process(delta: float) -> void:
 		_update_laps()
 		if fuel != null:
 			_step_fuel(input[0])
+		_step_battery(own)
 		if ghost_on and lap_start != null:
 			ghost.record(sim_time - lap_start, car.x, car.y, car.heading, car.steer)
 		if not ai_cars.is_empty():
@@ -3394,6 +3404,21 @@ func _race_clock() -> float:
 	return (RoomConnection.now_ms() - from) / 1000.0
 
 
+## What your car takes from its battery this step.
+func _step_battery(own: CarSetup.Derived) -> void:
+	if not Battery.has(speed_class) or _grid_hold:
+		return
+	if battery == null or battery.speed_class != speed_class:
+		battery = Battery.new(speed_class)
+	var part := own.of(CarPhysics.feel_of(speed_class))
+	battery.use(car.throttle, absf(car.forwardSpeed) / maxf(0.1, float(CarPhysics.SPEED_CLASSES[speed_class].maxSpeed) * part.maxSpeedFactor), PHYSICS_DT)
+
+
+## Whether there's a battery to show: an electric car's, unless it's turned off in the options.
+func _battery_shown() -> bool:
+	return settings.battery and battery != null and battery.speed_class == speed_class
+
+
 # --- Refuelling the 1:5 cars (scripts/fuel.gd, scripts/pits.gd) -------------------------
 
 const FUEL_CARRY := PitStop.CARRY # s stood empty on the track before it's in the pits
@@ -3403,6 +3428,7 @@ var _grid_hold := false # (nothing's burnt while it's held for the start)
 ## A full tank that lasts that many minutes (0: no refuelling), if it's a car and track for it.
 ## number: your car's, and so its box. count: how many cars there are. driving: false to only watch.
 func _fresh_tank(minutes: int, number := 1, count := 1, driving := true) -> void:
+	battery = null
 	fuel_minutes = minutes if minutes > 0 and pits != null and speed_class in CarSetup.BIG else 0
 	fuel = Fuel.new(minutes, settings.fuel_reminders) if fuel_minutes > 0 and driving else null
 	fuel_stop = 0.0
@@ -3695,6 +3721,8 @@ func _update_hud() -> void:
 		var pit_words := _pit_text()
 		if pit_words != "" or toast_timer > 0.0:
 			vr_hud.text += "\n" + (pit_words if pit_words != "" else toast_label.text)
+	if _battery_shown():
+		vr_hud.text += "\nBattery %s" % RaceHud.battery_text(battery.state())
 	if gates.ok and settings.sectors:
 		vr_hud.text += _sectors_text()
 
@@ -3722,6 +3750,8 @@ func _hud_state(current) -> Dictionary:
 	if fuel != null:
 		out.fuel = fuel.state()
 		out.prompt = _pit_text()
+	if _battery_shown():
+		out.battery = battery.state()
 	if not built.has_start_line:
 		out.note = "No start line: no lap timing"
 	if session_mode == "online":

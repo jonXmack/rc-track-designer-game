@@ -38,7 +38,6 @@ var _fps: TextureButton
 var _people: TextureButton
 var _sectors: TextureButton
 var _sectors_at: PanelContainer
-var _battery: TextureButton
 var _hud_size: PanelContainer
 var _help: TextureButton
 var _help_row: HBoxContainer
@@ -141,8 +140,6 @@ func _build_graphics(p: VBoxContainer) -> void:
 	UiStyle.setting_row(g, "Sector times", "While you drive. Off, they're still on the Lap times page", _sectors)
 	_sectors_at = UiStyle.segmented(["Under lap time", "Top right"], func(i: int) -> void: action.emit("sectors_at", SECTORS_AT[i]))
 	UiStyle.setting_row(g, "Sector times position", "Top right, they're above the race positions", _sectors_at)
-	_battery = UiStyle.switch(func(on: bool) -> void: action.emit("battery", on))
-	UiStyle.setting_row(g, "Battery voltage", "Electric cars: the volts as you drive, and the mAh used", _battery)
 	_help = UiStyle.switch(func(on: bool) -> void: action.emit("help", on))
 	_help_row = UiStyle.setting_row(g, "On-screen controls", "", _help)
 
@@ -568,7 +565,6 @@ func refresh(s: Dictionary) -> void:
 	_fps.set_pressed_no_signal(s.get("show_fps", false))
 	_people.set_pressed_no_signal(s.get("people", true))
 	_sectors.set_pressed_no_signal(s.get("sectors", true))
-	_battery.set_pressed_no_signal(s.get("battery", true))
 	UiStyle.segmented_select(_sectors_at, SECTORS_AT.find(s.get("sectors_at", "left")))
 	UiStyle.segmented_select(_hud_size, HUD_SIZES.find(s.get("hud_size", "normal")))
 	_help.set_pressed_no_signal(s.get("help", true))

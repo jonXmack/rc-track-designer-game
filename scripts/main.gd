@@ -301,7 +301,7 @@ const DEFAULT_KEYS := {"throttle": [KEY_W, KEY_UP], "brake": [KEY_S, KEY_DOWN], 
 const FIXED_KEYS := [KEY_ESCAPE, KEY_F11]
 ## Triple monitor settings' ranges (Options → Graphics).
 const TRIPLE_LIMITS := {"triple_bezel": [0.0, 400.0], "triple_angle": [0.0, 90.0], "triple_fov": [0.0, 120.0]}
-var settings := {"colour": "agx", "vr_scale": 1.0, "msaa": 2, "quality": "high", "upscaling": "off", "foveation": "off", "vr_runtime": "", "vr_drive": false, "volume": 1.0, "voice": "", "say_laps": false, "say_best": false, "fullscreen": false, "show_fps": false, "people": true, "sectors": true, "battery": true, "sectors_at": "left", "hud_size": "normal", "help": true, "zoom": {},
+var settings := {"colour": "agx", "vr_scale": 1.0, "msaa": 2, "quality": "high", "upscaling": "off", "foveation": "off", "vr_runtime": "", "vr_drive": false, "volume": 1.0, "voice": "", "say_laps": false, "say_best": false, "fullscreen": false, "show_fps": false, "people": true, "sectors": true, "sectors_at": "left", "hud_size": "normal", "help": true, "zoom": {},
 	"line_on": false, "line_style": "multi", "keys": DEFAULT_KEYS.duplicate(true),
 	# Triple monitors: bezel gap in pixels (both bezels), side screens' angle and
 	# vertical field of view in degrees (0 = each camera's own).
@@ -324,7 +324,7 @@ var settings := {"colour": "agx", "vr_scale": 1.0, "msaa": 2, "quality": "high",
 	"gt12evo_livery": "venom", # and the GT12 Evo's
 	"lmgt3_livery": "scarlet", # and the LMGT3's
 	"mini_livery": "sunburst", # and the Mini's
-	"single": {"source": "local", "mode": "open", "minutes": 5, "speed_class": "club", "ghost": true, "ai": 3, "skill": "medium", "race_laps": 5, "race_minutes": 0, "fuel": 0},
+	"single": {"source": "local", "mode": "open", "minutes": 5, "speed_class": "club", "ghost": true, "ai": 3, "skill": "medium", "race_laps": 5, "race_minutes": 0, "fuel": 0, "battery": false},
 	"fuel_reminders": Fuel.REMINDERS.duplicate(true)}
 
 # Session -----------------------------------------------------------------------
@@ -631,8 +631,6 @@ func _load_settings() -> void:
 			settings.show_fps = data.show_fps
 		if data.get("sectors") is bool:
 			settings.sectors = data.sectors
-		if data.get("battery") is bool:
-			settings.battery = data.battery
 		if data.get("sectors_at") in ["left", "right"]:
 			settings.sectors_at = data.sectors_at
 		if data.get("hud_size") in ["normal", "small"]:
@@ -1496,7 +1494,7 @@ func _menu_state() -> Dictionary:
 		"fullscreen": settings.fullscreen,
 		"show_fps": settings.show_fps,
 		"people": settings.people,
-		"sectors": settings.sectors, "battery": settings.battery,
+		"sectors": settings.sectors,
 		"sectors_at": settings.sectors_at, "hud_size": settings.hud_size, "help": help_shown,
 		"triple": settings.triple, "triple_bezel": float(settings.triple_bezel),
 		"triple_angle": float(settings.triple_angle), "triple_fov": float(settings.triple_fov),
@@ -1706,10 +1704,6 @@ func _on_menu_action(what: String, arg) -> void:
 			settings.show_fps = bool(arg) if arg != null else not settings.show_fps
 		"sectors":
 			settings.sectors = bool(arg) if arg != null else not settings.sectors
-			_save_settings()
-			menu.refresh(_menu_state())
-		"battery":
-			settings.battery = bool(arg) if arg != null else not settings.battery
 			_save_settings()
 			menu.refresh(_menu_state())
 		"sectors_at", "hud_size":
@@ -3414,9 +3408,10 @@ func _step_battery(own: CarSetup.Derived) -> void:
 	battery.use(car.throttle, absf(car.forwardSpeed) / maxf(0.1, float(CarPhysics.SPEED_CLASSES[speed_class].maxSpeed) * part.maxSpeedFactor), PHYSICS_DT)
 
 
-## Whether there's a battery to show: an electric car's, unless it's turned off in the options.
+## Whether there's a battery to show: an electric car's, with battery usage on (Single player's page; in a room it's as
+## it was left there, as it's only for show).
 func _battery_shown() -> bool:
-	return settings.battery and battery != null and battery.speed_class == speed_class
+	return settings.single.battery and battery != null and battery.speed_class == speed_class
 
 
 # --- Refuelling the 1:5 cars (scripts/fuel.gd, scripts/pits.gd) -------------------------

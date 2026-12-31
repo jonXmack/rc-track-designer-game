@@ -15,6 +15,7 @@ const LayoutStore = preload("res://scripts/layout_store.gd")
 const TrackOrder = preload("res://scripts/track_order.gd")
 const CarSetup = preload("res://scripts/car_setup.gd")
 const Pits = preload("res://scripts/pits.gd")
+const Battery = preload("res://scripts/battery.gd")
 
 ## "start" ({track, mode, minutes, speed_class, ghost, ai, skill, race_laps, race_minutes (0: it's over laps),
 ## leaderboard (a website track: laps count for its lap records)}), "leaderboard" (track), "host" (the same, to host an
@@ -46,7 +47,7 @@ var client # FirebaseClient
 var local_tracks: Array = [] # the outdoor tracks
 var indoor_tracks: Array = [] # the ones that come with the game
 var designs: Array = [] # from the track designer, and the open file's tracks
-var prefs := {"source": "local", "mode": "open", "minutes": 5, "speed_class": "club", "ghost": true, "ai": 3, "skill": "medium", "race_laps": 5, "race_minutes": 0, "fuel": 0}
+var prefs := {"source": "local", "mode": "open", "minutes": 5, "speed_class": "club", "ghost": true, "ai": 3, "skill": "medium", "race_laps": 5, "race_minutes": 0, "fuel": 0, "battery": false}
 ## Picking the track for an online room: Start becomes "Host room".
 var host_mode := false
 var drives := Callable() # what a class drives with (CarSetup.Derived), for its top speed
@@ -109,6 +110,8 @@ var _skill: PanelContainer
 var _minutes_row: HBoxContainer
 var _fuel_row: HBoxContainer
 var _tank: Label
+var _battery_row: HBoxContainer
+var _battery: TextureButton
 var _minutes: SpinBox
 var _ghost_row: HBoxContainer
 var _ghost: TextureButton
@@ -304,6 +307,9 @@ func _build_steps() -> void:
 	_tank = tank_box.get_meta("value")
 	_fuel_row = _option_row(col, "Fuel tank", tank_box)
 	_fuel_row.tooltip_text = "How long a full tank lasts, about, at racing pace. Refuel by stopping in the box in the pit lane"
+	_battery = UiStyle.switch(func(on: bool) -> void: _set_pref("battery", on))
+	_battery_row = _option_row(col, "Battery usage", _battery)
+	_battery_row.tooltip_text = "Shows the battery's volts as you drive, and the mAh used. Every session starts on a full one, and so does Reset in practice"
 	_ghost = UiStyle.switch(func(on: bool) -> void: _set_pref("ghost", on))
 	_ghost_row = _option_row(col, "Ghost car", _ghost)
 	_ghost_row.tooltip_text = "Race a see-through replay of your best lap on this track"
@@ -586,6 +592,7 @@ func refresh() -> void:
 	_ai_count.text = "%d car%s" % [int(prefs.ai), "" if int(prefs.ai) == 1 else "s"]
 	_minutes.set_value_no_signal(int(prefs.minutes))
 	_ghost.set_pressed_no_signal(bool(prefs.ghost))
+	_battery.set_pressed_no_signal(bool(prefs.battery))
 	UiStyle.segmented_select(_skill, AiDriver.SKILLS.keys().find(prefs.skill))
 	_start.text = ("Open the meeting" if meeting else ("Move the room here" if changing else "Host room")) if host_mode else ("Race" if racing else "Drive")
 	_start.icon = UiStyle.icon("flag" if host_mode and meeting else ("users" if host_mode else "player-play"))
@@ -940,9 +947,10 @@ func _selected_track():
 	return _shown[i] if i >= 0 and i < _shown.size() else null
 
 
-## Refuelling is for the 1:5 cars, on tracks with a box to do it in.
+## Refuelling is for the 1:5 cars, on tracks with a box to do it in; battery usage is for the electric ones.
 func _show_tank() -> void:
 	_fuel_row.visible = not host_mode and speed_class() in CarSetup.BIG and Pits.has(_selected_track())
+	_battery_row.visible = not host_mode and Battery.has(speed_class())
 	_tank.text = "Off" if int(prefs.fuel) == 0 else "%d min" % int(prefs.fuel)
 
 

@@ -263,6 +263,7 @@ const TOURING_BASELINE := {
 	"brakeStrength": 60.0,
 	"dragBrake": 0.0,
 }
+const PRO_FDR := 3.6 # the Pro's 17.5T turns slower than Club's motor, so it starts on taller gears
 
 
 class PhaseGrip:
@@ -427,7 +428,10 @@ static func default_setup() -> Dictionary:
 
 ## The setup a class starts with, and goes back to with the sheet's Baseline button.
 static func baseline(cls: String) -> Dictionary:
-	var out := for_class(TOURING_BASELINE if cls in TOURING else null, cls)
+	var start = TOURING_BASELINE if cls in TOURING else null
+	if cls == "pro":
+		start = TOURING_BASELINE.merged({"fdr": PRO_FDR}, true)
+	var out := for_class(start, cls)
 	if cls in BIG:
 		out.name = "Baseline Outdoor" # (it never sees carpet)
 	return out
@@ -549,12 +553,11 @@ static func shared(cls: String) -> Array:
 
 
 ## The MTC's motors: revs and pull against the 21.5T at 40° (which the class's
-## numbers in car_physics.gd are for). The 21.5T at its best timing is meant to
-## be very nearly as quick as the 17.5T, never quicker, as they share a class.
+## numbers in car_physics.gd are for), from Hobbywing's kV and watts for them (Jon's, 31 Dec 2026).
 ## Keep the same as MOTORS in the website's carSetup.ts.
 const MOTORS := {
 	"21.5T": {"revs": 1.0, "pull": 1.0, "fixed": false},
-	"17.5T": {"revs": 1.14, "pull": 0.93, "fixed": true},
+	"17.5T": {"revs": 2450.0 / 2050.0, "pull": 157.0 / 115.0 * 2050.0 / 2450.0, "fixed": true},
 }
 
 

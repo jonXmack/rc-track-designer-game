@@ -43,22 +43,24 @@ const SPEED_PER_KV := 7.7 * WHEEL_PER_KV
 ## A motor's best is at half its top speed, so drive is 4 x watts x the share that gets to the wheels / (the car's
 ## kg x maxSpeed), with a volt cancelled out.
 ## volts: what the battery gives in a race, on average. Jon's LMGT3 takes about 700 mAh from two cells in 4 minutes at
-## BMCC, which is 10.5 A, or 0.42 of the amps its motor's best is at. The others' motors take that share of theirs:
-## the volts are the cells' at half of what 4 minutes takes, less what's lost in the pack and leads (11 milliohms, or 7 for one cell).
+## BMCC, which is 10.5 A, or 0.42 of the amps its motor's best is at. The other 1:12s, the F1 car and the MTC take that share of theirs. Touring
+## cars take 1800 to 2500 mAh in 5 minutes, more with more grip: Pro has the middle of that (0.52 of its motor's amps), Beginner,
+## Club and the Frontie the same share of theirs, and Modified the most of it, as grip holds it back before its motor does.
+## The volts are the cells' at half of what a heat takes, less what's lost in the pack and leads (11 milliohms, or 7 for one cell).
 ## unposted: a class whose laps aren't put on the leaderboards while its new motor's tried out.
 const RATED := 7.4 * 7.4
 const BELTS := 0.88 # the share of its power a car with belts and diffs gets to the wheels
 const GEARS := 0.95 # and one with only a pinion and a spur gear
 const SPEED_CLASSES := {
-	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "volts": 8.15, "maxSpeed": 1600.0 * 8.15 * WHEEL_PER_KV, "drive": 4.0 * 86.0 * BELTS * 8.15 / (RATED * 1.3 * 1600.0 * WHEEL_PER_KV), "steer": 0.88, "front": 0.92, "unposted": true},
-	"club": {"label": "Club (21.5T)", "kv": 2600.0, "volts": 8.05, "maxSpeed": 2600.0 * 8.05 * WHEEL_PER_KV, "drive": 4.0 * 166.0 * BELTS * 8.05 / (RATED * 1.3 * 2600.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "volts": 8.05, "maxSpeed": 1600.0 * 8.05 * WHEEL_PER_KV, "drive": 4.0 * 86.0 * BELTS * 8.05 / (RATED * 1.3 * 1600.0 * WHEEL_PER_KV), "steer": 0.88, "front": 0.92, "unposted": true},
+	"club": {"label": "Club (21.5T)", "kv": 2600.0, "volts": 7.9, "maxSpeed": 2600.0 * 7.9 * WHEEL_PER_KV, "drive": 4.0 * 166.0 * BELTS * 7.9 / (RATED * 1.3 * 2600.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
 	# A touring car on a 17.5 turn motor, with its own handling (CarFeel.PRO), to compare with Club: what most clubs run as "17.5 blinky".
-	"pro": {"label": "Pro 17.5T", "kv": 3150.0, "volts": 7.9, "maxSpeed": 3150.0 * 7.9 * WHEEL_PER_KV, "drive": 4.0 * 213.0 * BELTS * 7.9 / (RATED * 1.3 * 3150.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
+	"pro": {"label": "Pro 17.5T", "kv": 3150.0, "volts": 7.75, "maxSpeed": 3150.0 * 7.75 * WHEEL_PER_KV, "drive": 4.0 * 213.0 * BELTS * 7.75 / (RATED * 1.3 * 3150.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
 	# Any motor (CarSetup.MODIFIED_MOTORS): these are the 5T's numbers, which it starts with.
-	"modified": {"label": "Modified (Open)", "kv": 6500.0, "volts": 7.3, "maxSpeed": 6500.0 * 7.3 * WHEEL_PER_KV, "drive": 4.0 * 443.0 * BELTS * 7.3 / (RATED * 1.3 * 6500.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	"modified": {"label": "Modified (Open)", "kv": 6500.0, "volts": 7.65, "maxSpeed": 6500.0 * 7.65 * WHEEL_PER_KV, "drive": 4.0 * 443.0 * BELTS * 7.65 / (RATED * 1.3 * 6500.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
 	# The front-wheel drive "frontie": a 17.5 turn motor, which its speed controller holds to 17,500 rpm,
 	# as the BRCA's 2026 rules have it (15,000 before that, with any gears).
-	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "volts": 7.95, "maxSpeed": 2450.0 * 7.95 * WHEEL_PER_KV, "drive": 4.0 * 157.0 * BELTS * 7.95 / (RATED * 1.3 * 2450.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "unposted": true},
+	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "volts": 7.8, "maxSpeed": 2450.0 * 7.8 * WHEEL_PER_KV, "drive": 4.0 * 157.0 * BELTS * 7.8 / (RATED * 1.3 * 2450.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "unposted": true},
 	# The MTC: a small front-wheel drive car on 54.6 mm tyres, with a 21.5 turn motor (4.9:1).
 	"mtc": {"label": "MTC (21.5T/17.5T)", "kv": 2600.0, "volts": 8.05, "maxSpeed": 2600.0 * 8.05 * WHEEL_PER_KV * 0.0273 / 0.032, "drive": 4.0 * 166.0 * BELTS * 8.05 / (RATED * 1.2 * 2600.0 * WHEEL_PER_KV * 0.0273 / 0.032), "steer": 1.0, "front": 1.0, "fwd": true, "car": "mtc", "unposted": true},
 	# The F1 car: light, rear-wheel drive, with a 21.5 turn motor (2.9:1).

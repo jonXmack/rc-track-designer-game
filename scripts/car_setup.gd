@@ -265,7 +265,7 @@ const TOURING_BASELINE := {
 }
 ## What each starts geared at: Pro's and Club's are what Hobbywing's V10 G4R manual says for a small track (3.5 and
 ## 3.0 for a big one), and the Frontie's is the lowest the BRCA let it have.
-const START_FDR := {"beginner": 3.5, "club": 3.5, "pro": 4.0, "modified": 7.5, "frontie": 4.5}
+const START_FDR := {"beginner": 3.5, "club": 3.5, "pro": 4.0, "modified": 7.5, "frontie": 4.5, "mtc": 4.9}
 
 
 class PhaseGrip:
@@ -555,11 +555,11 @@ static func shared(cls: String) -> Array:
 
 
 ## The MTC's motors: revs and pull against the 21.5T at 40° (which the class's
-## numbers in car_physics.gd are for), from Hobbywing's kV and watts for them (Jon's, 31 Dec 2026).
+## numbers in car_physics.gd are for), from Hobbywing's kV and watts for a V10 G4R 21.5T and the fixed Justock 17.5T (Jon's, 31 Dec 2026).
 ## Keep the same as MOTORS in the website's carSetup.ts.
 const MOTORS := {
 	"21.5T": {"revs": 1.0, "pull": 1.0, "fixed": false},
-	"17.5T": {"revs": 2450.0 / 2050.0, "pull": 157.0 / 115.0 * 2050.0 / 2450.0, "fixed": true},
+	"17.5T": {"revs": 2450.0 / 2600.0, "pull": 157.0 / 166.0 * 2600.0 / 2450.0, "fixed": true},
 }
 
 
@@ -631,6 +631,8 @@ static func mtc_base(v) -> float:
 const PINIONS := [18, 45]
 const SPURS := [70, 100]
 const FDRS := [3.5, 9.0]
+## The lowest the rules let some have: the BRCA's for the Frontie, and a little under CWIC's 4.81 for the MTC (Jon's, 31 Dec 2026).
+const LEAST_FDR := {"frontie": 4.5, "mtc": 4.5}
 ## The F1 Modern's, which has no pulleys: its ratio (2 to 4) is spur / pinion.
 const F1_PINIONS := [23, 38]
 const F1_SPURS := [76, 92]
@@ -638,6 +640,10 @@ const F1_SPURS := [76, 92]
 const FDR_CLOSE := 0.005
 ## Finding gears for a ratio, this close will do if they're nearer the usual size (0.3% of the speed).
 const FDR_NEAR := 0.015
+
+
+static func least_fdr(cls: String) -> float:
+	return float(LEAST_FDR.get(cls, FDRS[0]))
 
 
 ## The final drive ratio a class's gears make.
@@ -654,11 +660,12 @@ static func _fit_gears(s: Dictionary, cls: String) -> void:
 		s.gearPinion = DEFAULT_SETUP.gearPinion
 		s.gearSpur = DEFAULT_SETUP.gearSpur
 		return
-	_fit(s, "gearPinion", "gearSpur", "fdr", GEARBOXES[cls].inside, PINIONS, SPURS, GEARBOXES[cls].spur, FDR_NEAR)
+	s.fdr = maxf(float(s.fdr), least_fdr(cls))
+	_fit(s, "gearPinion", "gearSpur", "fdr", GEARBOXES[cls].inside, PINIONS, SPURS, GEARBOXES[cls].spur, FDR_NEAR, least_fdr(cls))
 
 
 ## pinion, spur, ratio: what they're called in s. usual: the spur it starts with.
-static func _fit(s: Dictionary, pinion: String, spur: String, ratio: String, inside: float, pinions: Array, spurs: Array, usual: float, near := FDR_CLOSE) -> void:
+static func _fit(s: Dictionary, pinion: String, spur: String, ratio: String, inside: float, pinions: Array, spurs: Array, usual: float, near := FDR_CLOSE, least := 0.0) -> void:
 	var wanted := float(s[ratio])
 	if _teeth(s[pinion], pinions) and _teeth(s[spur], spurs) and absf(float(s[spur]) / float(s[pinion]) * inside - wanted) <= FDR_CLOSE:
 		return
@@ -667,6 +674,8 @@ static func _fit(s: Dictionary, pinion: String, spur: String, ratio: String, ins
 		for small: int in range(pinions[0], pinions[1] + 1):
 			# (of those that make it, the spur nearest its usual one)
 			var off := absf(float(big) / float(small) * inside - wanted)
+			if float(big) / float(small) * inside < least - FDR_CLOSE:
+				continue
 			var score := (0.0 if off <= near else off * 1000.0) + absf(big - usual) * 0.001 + off * 0.01
 			if score < best:
 				best = score

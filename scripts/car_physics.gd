@@ -29,33 +29,40 @@ const BIG_TRACKS := ["brookland", "cotswold", "craigavon", "crystal_palace", "ho
 ## default 5.5:1 final drive and 64 mm tyres. A class's maxSpeed is the
 ## motor's no-load speed (the drive force falls to nothing there, like a
 ## motor's torque curve); the setup's FDR scales it (maxSpeedFactor).
-const SPEED_PER_KV := 7.7 / 5.5 / 60.0 * TAU * 0.032
+const WHEEL_PER_KV := 1.0 / 5.5 / 60.0 * TAU * 0.032 # and for each volt
+const SPEED_PER_KV := 7.7 * WHEEL_PER_KV
 ## drive: pull at a standstill per kg (m/s²) before grip limits it.
 ## steer: share of the steering lock the class gets; front: front tyre grip
 ## (beginner cars run a gentler dual rate and a safer, understeery setup).
 ##
 ## The motors are Hobbywing's, for every class they make one for (Jon's, 31 Dec 2026). kV and watts at their best:
-## Pro and Club have the V10 G4R, as clubs let them choose: 17.5T 3150 and 213, 21.5T 2600 and 166. Modified has the
-## V10 G3s (CarSetup.MODIFIED_MOTORS). The rest have the fixed-timing Justock G2.1: 13.5T 3200 and 215, 17.5T 2450 and
-## 157, 21.5T 2050 and 115, 25.5T 1600 and 86. They're rated on two cells: on one, a motor makes a quarter of it.
+## where the rules let any motor of the class's turns be run, it has the V10 G4R: LMP12 and GT12 13.5T 4100 and 297,
+## Pro 17.5T 3150 and 213, Club and the MTC 21.5T 2600 and 166. Modified has the
+## V10 G3s (CarSetup.MODIFIED_MOTORS). The rest have the fixed-timing Justock G2.1: 17.5T 2450 and
+## 157, 21.5T 2050 and 115, 25.5T 1600 and 86. They're rated at 7.4 V, and make more or less by the square of the volts.
 ## A motor's best is at half its top speed, so drive is 4 x watts x the share that gets to the wheels / (the car's
-## kg x maxSpeed). unposted: a class whose laps aren't put on the leaderboards while its new motor's tried out.
+## kg x maxSpeed), with a volt cancelled out.
+## volts: what the battery gives in a race, on average. Jon's LMGT3 takes about 700 mAh from two cells in 4 minutes at
+## BMCC, which is 10.5 A, or 0.42 of the amps its motor's best is at. The others' motors take that share of theirs:
+## the volts are the cells' at half of what 4 minutes takes, less what's lost in the pack and leads (11 milliohms, or 7 for one cell).
+## unposted: a class whose laps aren't put on the leaderboards while its new motor's tried out.
+const RATED := 7.4 * 7.4
 const BELTS := 0.88 # the share of its power a car with belts and diffs gets to the wheels
 const GEARS := 0.95 # and one with only a pinion and a spur gear
 const SPEED_CLASSES := {
-	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "maxSpeed": 1600.0 * SPEED_PER_KV, "drive": 4.0 * 86.0 * BELTS / (1.3 * 1600.0 * SPEED_PER_KV), "steer": 0.88, "front": 0.92, "unposted": true},
-	"club": {"label": "Club (21.5T)", "kv": 2600.0, "maxSpeed": 2600.0 * SPEED_PER_KV, "drive": 4.0 * 166.0 * BELTS / (1.3 * 2600.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "volts": 8.15, "maxSpeed": 1600.0 * 8.15 * WHEEL_PER_KV, "drive": 4.0 * 86.0 * BELTS * 8.15 / (RATED * 1.3 * 1600.0 * WHEEL_PER_KV), "steer": 0.88, "front": 0.92, "unposted": true},
+	"club": {"label": "Club (21.5T)", "kv": 2600.0, "volts": 8.05, "maxSpeed": 2600.0 * 8.05 * WHEEL_PER_KV, "drive": 4.0 * 166.0 * BELTS * 8.05 / (RATED * 1.3 * 2600.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
 	# A touring car on a 17.5 turn motor, with its own handling (CarFeel.PRO), to compare with Club: what most clubs run as "17.5 blinky".
-	"pro": {"label": "Pro 17.5T", "kv": 3150.0, "maxSpeed": 3150.0 * SPEED_PER_KV, "drive": 4.0 * 213.0 * BELTS / (1.3 * 3150.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
+	"pro": {"label": "Pro 17.5T", "kv": 3150.0, "volts": 7.9, "maxSpeed": 3150.0 * 7.9 * WHEEL_PER_KV, "drive": 4.0 * 213.0 * BELTS * 7.9 / (RATED * 1.3 * 3150.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
 	# Any motor (CarSetup.MODIFIED_MOTORS): these are the 5T's numbers, which it starts with.
-	"modified": {"label": "Modified (Open)", "kv": 6500.0, "maxSpeed": 6500.0 * SPEED_PER_KV, "drive": 4.0 * 443.0 * BELTS / (1.3 * 6500.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	"modified": {"label": "Modified (Open)", "kv": 6500.0, "volts": 7.3, "maxSpeed": 6500.0 * 7.3 * WHEEL_PER_KV, "drive": 4.0 * 443.0 * BELTS * 7.3 / (RATED * 1.3 * 6500.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
 	# The front-wheel drive "frontie": a 17.5 turn motor, which its speed controller holds to 17,500 rpm,
 	# as the BRCA's 2026 rules have it (15,000 before that, with any gears).
-	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "maxSpeed": 2450.0 * SPEED_PER_KV, "drive": 4.0 * 157.0 * BELTS / (1.3 * 2450.0 * SPEED_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "unposted": true},
-	# The MTC: a small front-wheel drive car, with a 21.5 turn motor (3.1:1).
-	"mtc": {"label": "MTC (21.5T/17.5T)", "kv": 2050.0, "maxSpeed": 2050.0 * SPEED_PER_KV * 1.5, "drive": 4.0 * 115.0 * BELTS / (1.2 * 2050.0 * SPEED_PER_KV * 1.5), "steer": 1.0, "front": 1.0, "fwd": true, "car": "mtc", "unposted": true},
+	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "volts": 7.95, "maxSpeed": 2450.0 * 7.95 * WHEEL_PER_KV, "drive": 4.0 * 157.0 * BELTS * 7.95 / (RATED * 1.3 * 2450.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "unposted": true},
+	# The MTC: a small front-wheel drive car on 54.6 mm tyres, with a 21.5 turn motor (4.9:1).
+	"mtc": {"label": "MTC (21.5T/17.5T)", "kv": 2600.0, "volts": 8.05, "maxSpeed": 2600.0 * 8.05 * WHEEL_PER_KV * 0.0273 / 0.032, "drive": 4.0 * 166.0 * BELTS * 8.05 / (RATED * 1.2 * 2600.0 * WHEEL_PER_KV * 0.0273 / 0.032), "steer": 1.0, "front": 1.0, "fwd": true, "car": "mtc", "unposted": true},
 	# The F1 car: light, rear-wheel drive, with a 21.5 turn motor (2.9:1).
-	"f1": {"label": "F1 Modern (21.5T)", "kv": 2050.0, "maxSpeed": 2050.0 * SPEED_PER_KV * 1.62, "drive": 4.0 * 115.0 * GEARS / (1.05 * 2050.0 * SPEED_PER_KV * 1.62), "steer": 1.0, "front": 1.0, "rwd": true, "car": "f1", "unposted": true},
+	"f1": {"label": "F1 Modern (21.5T)", "kv": 2050.0, "volts": 8.05, "maxSpeed": 2050.0 * 8.05 * WHEEL_PER_KV * 1.62, "drive": 4.0 * 115.0 * GEARS * 8.05 / (RATED * 1.05 * 2050.0 * WHEEL_PER_KV * 1.62), "steer": 1.0, "front": 1.0, "rwd": true, "car": "f1", "unposted": true},
 	# The Formula Classic: rear-wheel drive, with a 21 turn brushed motor (4:1).
 	"classic": {"label": "Formula Classic (21T Brushed)", "kv": 2700.0, "maxSpeed": 2700.0 * SPEED_PER_KV * 1.17875, "drive": 10.8, "steer": 1.0, "front": 1.0, "rwd": true, "car": "classic"},
 	# The 1:5 touring car: rear-wheel drive, a 23 cc two-stroke at TOP_REVS (5.56:1), 8% quicker and a
@@ -67,23 +74,23 @@ const SPEED_CLASSES := {
 	# The 1:5 four-wheel drive touring car: the same engine and gears, longer, lower and a little slipperier.
 	"tour5": {"label": "1:5 4WD Touring (23cc Petrol)", "kv": 0.0, "maxSpeed": TOP_REVS / 60.0 / (40.0 / 24.0 * 48.0 / 15.0) * TAU * 0.0635, "drive": 13.3, "steer": 1.0, "front": 1.0, "car": "tour5", "outdoor": true},
 	# (The 1:12 cars pull hard from the first touch: a LiPo cell gives all it has at once. Jon's, 29 Dec 2026.)
-	# The LMP12, the first of the 1:12 pan cars: with a 13.5 turn motor on one LiPo cell (3.85 V under load),
+	# The LMP12, the first of the 1:12 pan cars: with a 13.5 turn motor on one LiPo cell,
 	# going 66.9 mm for each turn of it (41.5 mm tyres, 39/76 gears). trial: its handling isn't
 	# settled and the website doesn't have it, so its laps aren't put on the leaderboards.
-	"lmp12": {"label": "LMP12 (13.5T 1S)", "kv": 3200.0, "maxSpeed": 3200.0 * 3.85 / 60.0 * PI * 0.0415 * 39.0 / 76.0, "drive": 4.0 * 215.0 / 4.0 * GEARS / (0.87 * 3200.0 * 3.85 / 60.0 * PI * 0.0415 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmp12", "trial": true},
+	"lmp12": {"label": "LMP12 (13.5T 1S)", "kv": 4100.0, "volts": 4.05, "maxSpeed": 4100.0 * 4.05 / 60.0 * PI * 0.0415 * 39.0 / 76.0, "drive": 4.0 * 297.0 * GEARS * 4.05 / (RATED * 0.87 * 4100.0 / 60.0 * PI * 0.0415 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmp12", "trial": true},
 	# The GT12: the LMP12's motor and cell in a heavier car, on any tyres, 65.2 mm a turn.
-	"gt12": {"label": "GT12 (13.5T 1S)", "kv": 3200.0, "maxSpeed": 3200.0 * 3.85 / 60.0 * PI * 0.0415 * 38.0 / 76.0, "drive": 4.0 * 215.0 / 4.0 * GEARS / (0.96 * 3200.0 * 3.85 / 60.0 * PI * 0.0415 * 38.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12", "trial": true},
+	"gt12": {"label": "GT12 (13.5T 1S)", "kv": 4100.0, "volts": 4.05, "maxSpeed": 4100.0 * 4.05 / 60.0 * PI * 0.0415 * 38.0 / 76.0, "drive": 4.0 * 297.0 * GEARS * 4.05 / (RATED * 0.96 * 4100.0 / 60.0 * PI * 0.0415 * 38.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12", "trial": true},
 	# The GT12 Evo: 17.5 turns on one cell, on control tyres, 83.3 mm a turn.
-	"gt12evo": {"label": "GT12 Evo (17.5T 1S)", "kv": 2450.0, "maxSpeed": 2450.0 * 3.85 / 60.0 * PI * 0.0415 * 46.0 / 72.0, "drive": 4.0 * 157.0 / 4.0 * GEARS / (0.86 * 2450.0 * 3.85 / 60.0 * PI * 0.0415 * 46.0 / 72.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12evo", "trial": true},
+	"gt12evo": {"label": "GT12 Evo (17.5T 1S)", "kv": 2450.0, "volts": 4.1, "maxSpeed": 2450.0 * 4.1 / 60.0 * PI * 0.0415 * 46.0 / 72.0, "drive": 4.0 * 157.0 * GEARS * 4.1 / (RATED * 0.86 * 2450.0 / 60.0 * PI * 0.0415 * 46.0 / 72.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "gt12evo", "trial": true},
 	# The LMGT3 (as Hednesford run it): a fixed 25.5 turns on two cells, 39/76 gears (Jon's, 30 Dec 2026), 69.3 mm a turn.
-	"lmgt3": {"label": "LMGT3 (25.5T 2S)", "kv": 1600.0, "maxSpeed": 1600.0 * 7.7 / 60.0 * PI * 0.043 * 39.0 / 76.0, "drive": 4.0 * 86.0 * GEARS / (0.9 * 1600.0 * 7.7 / 60.0 * PI * 0.043 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmgt3", "trial": true},
+	"lmgt3": {"label": "LMGT3 (25.5T 2S)", "kv": 1600.0, "volts": 8.15, "maxSpeed": 1600.0 * 8.15 / 60.0 * PI * 0.043 * 39.0 / 76.0, "drive": 4.0 * 86.0 * GEARS * 8.15 / (RATED * 0.9 * 1600.0 / 60.0 * PI * 0.043 * 39.0 / 76.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "lmgt3", "trial": true},
 	# The 1:12 Mini, as Mini Masters' Sport class: 25.5 turns on
 	# two cells, on 32 pitch gears, 76.0 mm a turn (44 mm tyres), as most ran at the Mini Masters.
-	"mini": {"label": "Mini Sport (25.5T 2S)", "kv": 1600.0, "maxSpeed": 1600.0 * 7.7 / 60.0 * PI * 0.044 * 22.0 / 40.0, "drive": 4.0 * 86.0 * GEARS / (0.85 * 1600.0 * 7.7 / 60.0 * PI * 0.044 * 22.0 / 40.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "mini", "trial": true},
+	"mini": {"label": "Mini Sport (25.5T 2S)", "kv": 1600.0, "volts": 8.15, "maxSpeed": 1600.0 * 8.15 / 60.0 * PI * 0.044 * 22.0 / 40.0, "drive": 4.0 * 86.0 * GEARS * 8.15 / (RATED * 0.85 * 1600.0 / 60.0 * PI * 0.044 * 22.0 / 40.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "mini", "trial": true},
 	# The Clubman class: the same car with 30.5 turns, and 2 teeth more on the pinion (82.9 mm a turn). 1200 kv
 	# (Jon's, 30 Dec 2026): Hobbywing don't list one, and scaling theirs gives about 1340, but at the Mini Masters they were further
 	# behind the Sports than that makes them. More turns pull about a tenth less, so it makes 58 W.
-	"miniclub": {"label": "Mini Clubman (30.5T 2S)", "kv": 1200.0, "maxSpeed": 1200.0 * 7.7 / 60.0 * PI * 0.044 * 24.0 / 40.0, "drive": 4.0 * 58.0 * GEARS / (0.85 * 1200.0 * 7.7 / 60.0 * PI * 0.044 * 24.0 / 40.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "mini", "trial": true},
+	"miniclub": {"label": "Mini Clubman (30.5T 2S)", "kv": 1200.0, "volts": 8.15, "maxSpeed": 1200.0 * 8.15 / 60.0 * PI * 0.044 * 24.0 / 40.0, "drive": 4.0 * 58.0 * GEARS * 8.15 / (RATED * 0.85 * 1200.0 / 60.0 * PI * 0.044 * 24.0 / 40.0), "steer": 1.0, "front": 1.0, "rwd": true, "car": "mini", "trial": true},
 }
 ## How much a 1:12 car's steering does about the middle, against a straight line (slow_steer).
 const SOFT_CENTRE := 0.4
@@ -106,7 +113,7 @@ const TORQUE := [[0.0, 0.3], [6000.0, 0.5], [9000.0, 0.72], [11000.0, 0.9], [135
 ## What a speed controller that holds the motor to so many revs lets through (0 to 1), at this share
 ## of the motor's own top speed: it all goes in the last hundredth.
 static func under_limit(cls: Dictionary, share: float) -> float:
-	return clampf((float(cls.most_revs) / (float(cls.kv) * 7.7) - share) / 0.01, 0.0, 1.0)
+	return clampf((float(cls.most_revs) / (float(cls.kv) * float(cls.volts)) - share) / 0.01, 0.0, 1.0)
 
 
 static func torque_at(revs: float) -> float:

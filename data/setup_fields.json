@@ -3585,6 +3585,7 @@
           },
           "own": {
             "frontie": {
+              "min": 4.5,
               "help": {
                 "up": "Higher FDR: harder acceleration, lower top speed.",
                 "down": "Lower FDR: higher top speed, softer acceleration.",
@@ -3592,6 +3593,7 @@
               }
             },
             "mtc": {
+              "min": 4.5,
               "help": {
                 "up": "Higher FDR: harder acceleration, lower top speed.",
                 "down": "Lower FDR: higher top speed, softer acceleration.",

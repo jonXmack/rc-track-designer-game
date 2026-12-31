@@ -34,6 +34,7 @@ const STARTS := {
 	"homestead": [10, false, 14.0],
 	"trc_new": [10, false, 0.0],
 	"trc_old": [10, false, 0.0],
+	"hongyu": [10, false, 0.0],
 	"coastal": [10, false, 0.0],
 	"stonehaven": [10, false, 4.45],
 	"stannes": [10, false, 0.0],

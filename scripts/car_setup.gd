@@ -578,6 +578,11 @@ const MODIFIED_MOTORS := {
 }
 
 
+## The Frontie's motor, a Justock G2.1, has fixed timing: motor analysers put it between 41 and 46° (Jon's,
+## 31 Dec 2026). Its kV and watts are measured at that, so it's only for the sheet to show.
+const FRONTIE_TIMING := 45.0
+
+
 ## The motors a class can choose from ({}: it has just the one).
 static func motors_for(cls: String) -> Dictionary:
 	return {"mtc": MOTORS, "modified": MODIFIED_MOTORS}.get(cls, {})
@@ -708,7 +713,7 @@ static func for_class(value, cls: String) -> Dictionary:
 	if not motors_for(cls).has(s.motor):
 		s.motor = "5T" if cls == "modified" else DEFAULT_SETUP.motor
 	var own_timing: bool = cls == "mtc" and not MOTORS[s.motor].fixed and (s.motorTiming is float or s.motorTiming is int)
-	s.motorTiming = clampf(float(s.motorTiming), 0.0, 60.0) if own_timing else DEFAULT_SETUP.motorTiming
+	s.motorTiming = clampf(float(s.motorTiming), 0.0, 60.0) if own_timing else (FRONTIE_TIMING if cls == "frontie" else DEFAULT_SETUP.motorTiming)
 	# (setups from before it could be set have the car's usual angle)
 	if not (s.steeringAngle is float or s.steeringAngle is int) or not is_finite(float(s.steeringAngle)) or float(s.steeringAngle) <= 0.0:
 		s.steeringAngle = steering_angle(cls)

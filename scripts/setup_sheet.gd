@@ -358,6 +358,8 @@ func _own(f: Dictionary) -> Dictionary:
 
 func _step(f: Dictionary, axle: String, delta: int) -> void:
 	f = _own(f)
+	if f.get("fixed", false): # (only shown: its rules leave no choice)
+		return
 	var current = _read(setup, f, axle)
 	var next
 	if f.has("options"):
@@ -448,6 +450,9 @@ func _show() -> void:
 				var box: Node = _values["%s|%s" % [each[0].key, part]].get_parent()
 				box.get_child(0).text = "◀" if own.has("options") else "−"
 				box.get_child(2).text = "▶" if own.has("options") else "+"
+				for b: Button in [box.get_child(0), box.get_child(2)]:
+					b.disabled = own.get("fixed", false)
+					b.modulate.a = 0.0 if b.disabled else 1.0
 	var twelfth: bool = CarSetup.TWELFTHS.has(CarSetup.same_as(cls))
 	_show_figure(_rollout, twelfth, "%.1f", CarSetup.rollout_of, base)
 	_show_figure(_ratios.lmp12, twelfth, "%.2f", CarSetup.plain_ratio, base)

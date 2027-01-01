@@ -37,7 +37,7 @@ const SPEED_PER_KV := 7.7 * WHEEL_PER_KV
 ##
 ## The motors are Hobbywing's, for every class they make one for (Jon's, 31 Dec 2026), but for the F1 Modern's, which is as it was: Mark's working on that car. kV and watts at their best:
 ## where the rules let any motor of the class's turns be run, it has the V10 G4R: LMP12 and GT12 13.5T 4100 and 297,
-## Pro and GT12 Evo 17.5T 3150 and 213, Club and the MTC 21.5T 2600 and 166. Modified has the
+## Club Racer and GT12 Evo 17.5T 3150 and 213, Novice and the MTC 21.5T 2600 and 166. Modified has the
 ## V10 G3s (CarSetup.MODIFIED_MOTORS). The rest have the fixed-timing Justock G2.1: 17.5T 2450 and
 ## 157, 21.5T 2050 and 115, 25.5T 1600 and 86. They're rated at 7.4 V, and make more or less by the square of the volts.
 ## A motor's best is at half its top speed, so drive is 4 x watts x the share that gets to the wheels / (the car's
@@ -45,28 +45,31 @@ const SPEED_PER_KV := 7.7 * WHEEL_PER_KV
 ## volts: what the battery gives in a race, on average. Jon's LMGT3 takes about 700 mAh from two cells in 4 minutes at
 ## BMCC, which is 10.5 A, or 0.42 of the amps its motor's best is at. The Minis and the MTC take that share of theirs.
 ## In 8 minutes an LMP12 or GT12 takes 2500 to 3500 mAh, and an Evo 1800 to 2500 (Jon's, 31 Dec 2026). Touring
-## cars take 1800 to 2500 mAh in 5 minutes, more with more grip: Pro has the middle of that (0.52 of its motor's amps), Beginner,
-## Club and the Frontie the same share of theirs, and Modified the most of it, as grip holds it back before its motor does.
+## cars take 1800 to 2500 mAh in 5 minutes, more with more grip: Club Racer has the middle of that (0.52 of its motor's amps), Beginner,
+## Novice and the Frontie the same share of theirs, and Modified the most of it, as grip holds it back before its motor does.
 ## The volts are the cells' at half of what a heat takes, less what's lost in the pack and leads (11 milliohms, or 7 for one cell).
-## unposted: a class whose laps aren't put on the leaderboards while its new motor's tried out.
+## board: the name its lap records go by, where it isn't the class's own: it got a new motor, so it started a new
+## leaderboard. The old one's times stay stored, unseen. The same as the website's; firestore.rules lists them all.
 const RATED := 7.4 * 7.4
 const BELTS := 0.88 # the share of its power a car with belts and diffs gets to the wheels
 const GEARS := 0.95 # and one with only a pinion and a spur gear
+## (Joe renamed two on 31 Dec 2026: "club" was Club and is Novice, "pro" was Pro 17.5T and is Club Racer. The ids stay,
+## as saved setups, replays and rooms go by them.)
 ## How much harder the Mini Sport and the LMGT3 (the same motor) pull in a straight line than the Clubman: half way to all their
 ## motor has, which made the Sport twitchy when slow (Jon's, 31 Dec 2026). In a bend they pull as it does (BENDS).
 const MINI_PUNCH := 1.1
 const SPEED_CLASSES := {
-	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "volts": 8.05, "maxSpeed": 1600.0 * 8.05 * WHEEL_PER_KV, "drive": 4.0 * 86.0 * BELTS * 8.05 / (RATED * 1.3 * 1600.0 * WHEEL_PER_KV), "steer": 0.88, "front": 0.92, "unposted": true},
-	"club": {"label": "Club (21.5T)", "kv": 2600.0, "volts": 7.9, "maxSpeed": 2600.0 * 7.9 * WHEEL_PER_KV, "drive": 4.0 * 166.0 * BELTS * 7.9 / (RATED * 1.3 * 2600.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
-	# A touring car on a 17.5 turn motor, with its own handling (CarFeel.PRO), to compare with Club: what most clubs run as "17.5 blinky".
-	"pro": {"label": "Pro 17.5T", "kv": 3150.0, "volts": 7.75, "maxSpeed": 3150.0 * 7.75 * WHEEL_PER_KV, "drive": 4.0 * 213.0 * BELTS * 7.75 / (RATED * 1.3 * 3150.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "unposted": true},
+	"beginner": {"label": "Beginner (25.5T)", "kv": 1600.0, "volts": 8.05, "maxSpeed": 1600.0 * 8.05 * WHEEL_PER_KV, "drive": 4.0 * 86.0 * BELTS * 8.05 / (RATED * 1.3 * 1600.0 * WHEEL_PER_KV), "steer": 0.88, "front": 0.92, "board": "beginner2"},
+	"club": {"label": "Novice (21.5T)", "kv": 2600.0, "volts": 7.9, "maxSpeed": 2600.0 * 7.9 * WHEEL_PER_KV, "drive": 4.0 * 166.0 * BELTS * 7.9 / (RATED * 1.3 * 2600.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "board": "club2"},
+	# A touring car on a 17.5 turn motor, with its own handling (CarFeel.PRO), Joe's own: what most clubs run as "17.5 blinky".
+	"pro": {"label": "Club Racer (17.5T)", "kv": 3150.0, "volts": 7.75, "maxSpeed": 3150.0 * 7.75 * WHEEL_PER_KV, "drive": 4.0 * 213.0 * BELTS * 7.75 / (RATED * 1.3 * 3150.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "feel": "pro", "board": "pro2"},
 	# Any motor (CarSetup.MODIFIED_MOTORS): these are the 5T's numbers, which it starts with.
-	"modified": {"label": "Modified (Open)", "kv": 6500.0, "volts": 7.65, "maxSpeed": 6500.0 * 7.65 * WHEEL_PER_KV, "drive": 4.0 * 443.0 * BELTS * 7.65 / (RATED * 1.3 * 6500.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "unposted": true},
+	"modified": {"label": "Modified (Open)", "kv": 6500.0, "volts": 7.65, "maxSpeed": 6500.0 * 7.65 * WHEEL_PER_KV, "drive": 4.0 * 443.0 * BELTS * 7.65 / (RATED * 1.3 * 6500.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "board": "modified2"},
 	# The front-wheel drive "frontie": a 17.5 turn motor, which its speed controller holds to 17,500 rpm,
 	# as the BRCA's 2026 rules have it (15,000 before that, with any gears).
-	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "volts": 7.8, "maxSpeed": 2450.0 * 7.8 * WHEEL_PER_KV, "drive": 4.0 * 157.0 * BELTS * 7.8 / (RATED * 1.3 * 2450.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "unposted": true},
+	"frontie": {"label": "Frontie (17.5T)", "kv": 2450.0, "volts": 7.8, "maxSpeed": 2450.0 * 7.8 * WHEEL_PER_KV, "drive": 4.0 * 157.0 * BELTS * 7.8 / (RATED * 1.3 * 2450.0 * WHEEL_PER_KV), "steer": 1.0, "front": 1.0, "fwd": true, "car": "fwd", "most_revs": 17500.0, "board": "frontie2"},
 	# The MTC: a small front-wheel drive car on 54.6 mm tyres, with a 21.5 turn motor (4.9:1).
-	"mtc": {"label": "MTC (21.5T/17.5T)", "kv": 2600.0, "volts": 8.05, "maxSpeed": 2600.0 * 8.05 * WHEEL_PER_KV * 0.0273 / 0.032, "drive": 4.0 * 166.0 * BELTS * 8.05 / (RATED * 1.2 * 2600.0 * WHEEL_PER_KV * 0.0273 / 0.032), "steer": 1.0, "front": 1.0, "fwd": true, "car": "mtc", "unposted": true},
+	"mtc": {"label": "MTC (21.5T/17.5T)", "kv": 2600.0, "volts": 8.05, "maxSpeed": 2600.0 * 8.05 * WHEEL_PER_KV * 0.0273 / 0.032, "drive": 4.0 * 166.0 * BELTS * 8.05 / (RATED * 1.2 * 2600.0 * WHEEL_PER_KV * 0.0273 / 0.032), "steer": 1.0, "front": 1.0, "fwd": true, "car": "mtc", "board": "mtc2"},
 	# The F1 car: light, rear-wheel drive, with a 21.5 turn motor (2.9:1).
 	"f1": {"label": "F1 Modern (21.5T)", "kv": 1800.0, "maxSpeed": 1800.0 * SPEED_PER_KV * 1.944, "drive": 12.5, "steer": 1.0, "front": 1.0, "rwd": true, "car": "f1"},
 	# The Formula Classic: rear-wheel drive, with a 21 turn brushed motor (4:1).
@@ -111,7 +114,7 @@ const BENDS := {
 	"pro": [38.46, 17.51],
 	"modified": [12.17, 36.62],
 	"frontie": [15.4, 13.11],
-	"mtc": [11.21, 11.31],
+	"mtc": [11.21 / 0.93, 11.31 / 0.95], # (for its 21.5T, CarSetup.MOTORS)
 	"lmp12": [17.3, 13.74],
 	"gt12": [10.5, 12.77], # (this and the Evo's are what turns them as the LMGT3 does, whose shell they have: Jon's, 31 Dec 2026)
 	"gt12evo": [9.6, 12.29],
@@ -191,7 +194,12 @@ static func suits_track(speed_class: String, track) -> bool:
 	return where is String and BIG_TRACKS.has(where.get_base_dir().get_file())
 
 
-## The class to drive there: the one asked for, or Club where it can't.
+## The name a class's lap records go by.
+static func board_of(speed_class: String) -> String:
+	return SPEED_CLASSES.get(speed_class, {}).get("board", speed_class)
+
+
+## The class to drive there: the one asked for, or Novice where it can't.
 static func class_on(speed_class: String, track) -> String:
 	return speed_class if suits_track(speed_class, track) else "club"
 

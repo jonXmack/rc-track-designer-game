@@ -105,6 +105,9 @@ func _run() -> void:
 	client.answer.emit()
 	await process_frame
 	_check(page._online.public == null and client.cached_tracks("public").is_empty(), "signed out, there's nothing left to show")
+	client.uid = "somebody else"
+	client._refresh_token = "r"
+	_check(not FileAccess.file_exists(CACHE) and client.cached_tracks("public").is_empty(), "and whoever signs in next isn't shown the last one's")
 	if FileAccess.file_exists(CACHE):
 		DirAccess.remove_absolute(CACHE)
 	if real != null:

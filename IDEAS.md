@@ -46,6 +46,13 @@ A shared list for Joe (JK) and Jon (JM). The letters after each one say who rais
   choice in the setup, once there's one to measure.
 - [ ] **Rubber tyres by hardness** (JM)  
   Ultra Soft to Extra Hard, for 1:10 touring, Frontie, MTC and 1:5. The Frontie starts on Control, the BRCA's slick. Waiting to merge: `jm/rubber-tyres`.
+- [ ] **Touring car grip** (JK, with the TC drivers). What Jon's found (1 Jan 2027), for Joe to use or not:
+  - A Modified car's data logger at Slovakia Arena shows over 3 g in its slower corners, 1.9 g under power and 128 km/h. The game's touring cars do
+    2.1 g on carpet and 1.8 g on tarmac.
+  - The best laps there are about 16.2 s for Modified and 18.9 s for Pro Stock. The game's best computer drivers do 22.3 s and 21.0 s (Club Racer). With
+    35% more grip the Club Racer does 19.5 s.
+  - Flat out with a little steering on, the Club Racer goes nearly straight on: its power isn't held back in a bend as the other classes' is (`BENDS`).
+  - Jon's Test mode numbers for the Novice: all grip 135%, front grip on power 0%, front grip off power 10%, steering lost to power at the front 40%.
 - [ ] **Indoor and outdoor starting setups for touring cars** (JM)  
   The baseline would change with the track, but never a setup you've changed yourself. For now they start on Soft (28) everywhere. Needs:
   - The right tyre to depend on the surface: 28 on carpet, 36 (the BRCA's control) on tarmac. Now a 28 usually has more grip than a 36 on both.

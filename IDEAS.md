@@ -40,8 +40,8 @@ A shared list for Joe (JK) and Jon (JM). The letters after each one say who rais
 - [ ] **Crash physics: 1:12 cars** (JM)  
   Knocks against the pipes follow how the shell, posts and bumper really give. Waiting to merge: `jm/crash-physics`.
 - [ ] **Crash physics: the other classes** (JM)  
-  Touring, Frontie and MTC need the gap to the bumper measured, and whether they bounce more or less than an LMGT3. The Minis and LMP12
-  use estimated gaps until theirs are measured.
+  Touring, Frontie and MTC need the gap to the bumper measured, and whether they bounce more or less than an LMGT3. The LMP12 uses an
+  estimated gap until its own is measured.
 - [ ] **Rubber tyres by hardness** (JM)  
   Ultra Soft to Extra Hard, for 1:10 touring, Frontie, MTC and 1:5. The Frontie starts on Control, the BRCA's slick. Waiting to merge: `jm/rubber-tyres`.
 - [ ] **Indoor and outdoor starting setups for touring cars** (JM)  

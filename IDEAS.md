@@ -42,6 +42,8 @@ A shared list for Joe (JK) and Jon (JM). The letters after each one say who rais
 - [ ] **Crash physics: the other classes** (JM)  
   Touring, Frontie and MTC need the gap to the bumper measured, and whether they bounce more or less than an LMGT3. The LMP12 uses an
   estimated gap until its own is measured.
+- [ ] **TPU bumper for the Minis** (JM). Theirs is a hard plastic one that hardly squashes, which is what Jon has. There's a TPU one too: it could be a
+  choice in the setup, once there's one to measure.
 - [ ] **Rubber tyres by hardness** (JM)  
   Ultra Soft to Extra Hard, for 1:10 touring, Frontie, MTC and 1:5. The Frontie starts on Control, the BRCA's slick. Waiting to merge: `jm/rubber-tyres`.
 - [ ] **Indoor and outdoor starting setups for touring cars** (JM)  
